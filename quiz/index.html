@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mounjaro de Pobre - Quiz</title>
+  <link rel="icon" href="images/icon.jpeg">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    body{background:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;color:#222}
+    .quiz-box{width:100%;max-width:420px;background:#fff;border-radius:14px;box-shadow:0 3px 20px rgba(0,0,0,.08);padding:25px 20px;transition:all .3s ease}
+    .logo{display:block;width:180px;margin:0 auto 20px}
+    .progress{width:100%;height:8px;background:#f3f3f3;border-radius:8px;overflow:hidden}
+    .progress-bar{width:0;height:8px;background:#16a34a;transition:width .3s ease}
+    .progress-info{display:flex;justify-content:space-between;font-size:13px;color:#777;margin:6px 0 20px}
+    .question{text-align:center;transition:opacity .3s}
+    .question h2{font-size:1.4rem;font-weight:600;margin-bottom:10px;line-height:1.35}
+    .question h2 span{color:#16a34a}
+    .question p{font-size:14px;color:#666;margin-bottom:20px}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .option{border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;background:#f0fdf4;cursor:pointer;transition:.2s;text-align:left;display:flex;align-items:center;gap:12px}
+    .option:hover{background:#dcfce7;transform:scale(1.02)}
+    .option.selected{background:#bbf7d0;border-color:#16a34a}
+    .option img{width:36px;height:36px;object-fit:contain;border-radius:6px}
+    .emoji{font-size:22px;line-height:1}
+    input[type="text"]{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px;text-align:center;outline:none;transition:.2s}
+    input[type="text"]:focus{border-color:#16a34a;box-shadow:0 0 0 2px #bbf7d0}
+    .btn{width:100%;background:#16a34a;color:#fff;font-weight:600;border:none;border-radius:50px;padding:14px;font-size:17px;margin-top:25px;cursor:pointer;transition:all .2s;box-shadow:0 0 20px rgba(22,163,74,.3)}
+    .btn:hover{background:#0f9d58;transform:scale(1.02)}
+    .image-info,.review-image{width:100%;border-radius:10px;margin:15px 0}
+    .stars{color:#facc15;font-size:20px;margin:8px 0}
+    input[type="range"]{width:100%;accent-color:#16a34a;height:5px;border-radius:5px;background:#d1fae5}
+
+    @keyframes moveHint {0%{transform:translateX(0)}25%{transform:translateX(5px)}50%{transform:translateX(0)}75%{transform:translateX(-5px)}100%{transform:translateX(0)}}
+    .hint-move{color:#777;font-size:14px;text-align:center;animation:moveHint 2s ease-in-out infinite}
+
+    @keyframes pulseThumb {0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 10px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+    .slider-pulse::-webkit-slider-thumb{-webkit-appearance:none;height:20px;width:20px;border-radius:50%;background:#16a34a;cursor:pointer;animation:pulseThumb 1.5s infinite}
+    .slider-pulse::-moz-range-thumb{height:20px;width:20px;border-radius:50%;background:#16a34a;cursor:pointer;animation:pulseThumb 1.5s infinite}
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <img src="images/logo.png" alt="Mounjaro de Pobre" class="logo">
+    <div class="progress"><div class="progress-bar" id="progress"></div></div>
+    <div class="progress-info">
+      <span id="p-count">Pergunta 1 de 19</span>
+      <span id="p-percent">0%</span>
+    </div>
+    <div id="question-container" class="question"></div>
+    <div id="options-container" class="options"></div>
+  </div>
+
+  <script>
+    const data = [
+      { q:'Quantos <span>quilos</span> você deseja perder?', d:'O protocolo Mounjaro de Pobre ajuda a eliminar gordura de forma acelerada.', o:['Até 5 kg','De 6 a 10 kg','De 11 a 15 kg','De 16 a 20 kg','Mais de 20 kg'] },
+      { q:'Como você classificaria seu <span>corpo hoje</span>?', o:[
+        {text:'Regular',img:'https://planointeligente.site/regular.png'},
+        {text:'Flácido',img:'https://planointeligente.site/flacido.png'},
+        {text:'Sobrepeso',img:'https://planointeligente.site/sobrepeso.png'}
+      ]},
+      { q:'Em qual área do seu corpo você gostaria de <span>reduzir mais gordura</span>?', o:['Região dos Culotes','Região das Coxas','Região do Abdômen (barriga)','Região dos Glúteos','Região dos Braços'] },
+      { q:'Qual seu <span>nome</span>?', d:'Para montar seu plano personalizado, precisamos do seu nome. Fique tranquilo(a), seus dados estão protegidos 👍', type:'input' },
+      { q:'Como o seu <span>peso</span> impacta sua vida?', o:[
+        {text:'Evito tirar fotos porque tenho vergonha',emoji:'📷'},
+        {text:'Meu parceiro não me olha mais com desejo como antes',emoji:'❤️'},
+        {text:'Evito encontros sociais porque não me sinto bem comigo mesma.',emoji:'😔'},
+        {text:'Nenhuma das opções.',emoji:'👋'}
+      ]},
+      { q:'Você está realmente <span>feliz</span> com sua aparência?', o:[
+        {text:'Não, porque me sinto acima do peso',emoji:'😔'},
+        {text:'Sim, mas sei que posso melhorar minha saúde',emoji:'💚'},
+        {text:'Não, gostaria de perder peso para melhorar meu bem-estar',emoji:'🙂'}
+      ]},
+      { q:'O que mais te impede de <span>emagrecer</span>?', o:[
+        {text:'Falta de tempo — Rotina agitada.',emoji:'⏰'},
+        {text:'Autocontrole — Dificuldade em resistir a tentações alimentares.',emoji:'😣'},
+        {text:'Financeiro — Opções saudáveis mais caras que as processadas.',emoji:'💳'}
+      ]},
+      { q:'Nosso protocolo <span>resolve isso</span> pra você!', type:'image', img:'https://planointeligente.site/infogr-fico-mounjaro-protocolo-funcionamento.png', footer:'Mounjaro de pobre age enquanto você dorme, queimando gordura de forma acelerada!' },
+      { q:'Quais desses benefícios você gostaria de ter?', d:'Vamos personalizar a sua fórmula para maximizar os resultados.', type:'multiple', o:[
+        '👉 Emagrecer sem esforço e sem efeito sanfona',
+        '👉 Sono mais profundo',
+        '👉 Aumento da autoestima e confiança',
+        '👉 Redução do estresse e ansiedade'
+      ]},
+      { q:'🔥 Histórias Reais de Transformação!', type:'review', name:'Fernanda Oliveira', city:'Porto Alegre, RS', img:'https://planointeligente.site/antes-e-depois-fernanda-transforma--o.jpg', text:'“Eu já tinha tentado de tudo para emagrecer, mas nada funcionava. Depois de incluir a fórmula do Mounjaro de pobre na minha rotina, perdi 11kg sem mudar nada na minha alimentação! O mais incrível é que minha fome e ansiedade diminuíram naturalmente!”' },
+      { q:'Qual é o seu <span>peso atual</span>?', type:'slider', d:'Vamos ajustar seu plano de acordo com seu corpo.', min:40, max:140, default:70, footer:'Baseado nisso, ajustaremos a dosagem ideal para os melhores resultados!', unit:'kg' },
+      { q:'Qual é a sua <span>altura</span>?', type:'slider', d:'Isso nos ajudará a calcular a quantidade exata.', min:140, max:210, default:170, footer:'Baseado nisso, ajustaremos a dosagem ideal para os melhores resultados!', unit:'cm' },
+      { q:'Qual é o seu <span>objetivo de peso</span>?', type:'slider', d:'Isso nos ajudará a personalizar um plano especificamente para você.', min:40, max:140, default:70, footer:'Baseado nisso, ajustaremos a dosagem ideal para os melhores resultados!', unit:'kg' },
+      { q:'Como é o seu <span>dia a dia</span>?', d:'Sua rotina diária também faz diferença!', o:[
+        {text:'Trabalho fora e tenho uma rotina agitada',emoji:'😵‍💫'},
+        {text:'Trabalho em casa e tenho uma rotina flexível',emoji:'💻'},
+        {text:'Fico em casa cuidando da família',emoji:'🧸'},
+        {text:'Outro',emoji:'🙂'}
+      ]},
+      { q:'Quantas horas de <span>sono</span> você tem por noite?', d:'A qualidade do seu sono impacta diretamente no seu emagrecimento!', o:[
+        {text:'Menos de 5 horas',emoji:'🥱'},
+        {text:'Entre 5 e 7 horas',emoji:'😴'},
+        {text:'Entre 7 e 9 horas',emoji:'😊'},
+        {text:'Mais de 9 horas',emoji:'🙂'}
+      ]},
+      { q:'Quantos copos de <span>água</span> você bebe por dia?', d:'Seu nível de hidratação também influencia na sua perda de peso.', o:[
+        '☕ Bebo apenas café ou chá',
+        '🥤 1–2 copos por dia',
+        '🥤🥤 2–6 copos por dia',
+        '💧 Mais de 6 copos'
+      ]}
+    ];
+
+    let current=0;
+    const question=document.getElementById('question-container');
+    const options=document.getElementById('options-container');
+    const progressBar=document.getElementById('progress');
+    const pCount=document.getElementById('p-count');
+    const pPercent=document.getElementById('p-percent');
+
+    function render(){
+      const item=data[current];
+      question.innerHTML=`<h2>${item.q}</h2>${item.d?`<p>${item.d}</p>`:''}`;
+      options.innerHTML='';
+
+      if(item.type==='input'){
+        const input=document.createElement('input');
+        input.type='text';input.placeholder='Digite seu nome...';input.id='userName';
+        const btn=document.createElement('button');btn.className='btn';btn.textContent='Continuar';
+        btn.onclick=()=>{if(input.value.trim())next();else alert('Por favor, digite seu nome.');};
+        options.appendChild(input);options.appendChild(btn);
+      }
+      else if(item.type==='image'){
+        const img=document.createElement('img');img.src=item.img;img.className='image-info';
+        const p=document.createElement('p');p.textContent=item.footer;
+        const btn=document.createElement('button');btn.className='btn';btn.textContent='Continuar';btn.onclick=next;
+        options.appendChild(img);options.appendChild(p);options.appendChild(btn);
+      }
+      else if(item.type==='multiple'){
+        const selected=new Set();
+        item.o.forEach(opt=>{
+          const div=document.createElement('div');
+          div.className='option';
+          div.innerHTML=`<span>${opt}</span><input type="checkbox">`;
+          div.onclick=()=>{const c=div.querySelector('input');c.checked=!c.checked;div.classList.toggle('selected',c.checked);if(c.checked)selected.add(opt);else selected.delete(opt);};
+          options.appendChild(div);
+        });
+        const btn=document.createElement('button');btn.className='btn';btn.textContent='Continuar';
+        btn.onclick=()=>{if(!selected.size)return alert('Selecione ao menos uma opção.');next();};
+        options.appendChild(btn);
+      }
+      else if(item.type==='review'){
+        const subtitle=document.createElement('p');
+        subtitle.innerHTML='📍 <b>Depoimento:</b> '+item.name+' – '+item.city;
+        subtitle.style.fontSize='14px';subtitle.style.margin='10px 0';subtitle.style.color='#444';
+        const img=document.createElement('img');img.src=item.img;img.className='review-image';
+        const stars=document.createElement('div');stars.className='stars';stars.innerHTML='★★★★★';
+        const txt=document.createElement('p');txt.textContent=item.text;txt.style.fontSize='14px';txt.style.margin='15px 0';txt.style.color='#333';
+        const btn=document.createElement('button');btn.className='btn';btn.textContent='Continuar';btn.onclick=next;
+        options.appendChild(subtitle);options.appendChild(img);options.appendChild(stars);options.appendChild(txt);options.appendChild(btn);
+      }
+      else if(item.type==='slider'){
+        const label=document.createElement('div');
+        label.style.fontSize='48px';
+        label.style.fontWeight='700';
+        label.style.textAlign='center';
+        label.style.color='#111';
+        const unidade=item.unit?item.unit:'kg';
+        label.innerHTML=`<span id="peso">${item.default}</span><span style="font-size:28px;color:#16a34a;">${unidade}</span>`;
+        const range=document.createElement('input');
+        range.type='range';range.min=item.min;range.max=item.max;range.value=item.default;
+        range.className='slider-pulse';
+        range.oninput=()=>document.getElementById('peso').textContent=range.value;
+        const hint=document.createElement('p');hint.textContent='Arraste para ajustar';hint.className='hint-move';
+        const footer=document.createElement('p');footer.textContent=item.footer;footer.style.marginTop='15px';footer.style.fontSize='13px';footer.style.color='#666';
+        const btn=document.createElement('button');btn.className='btn';btn.textContent='Continuar';btn.onclick=next;
+        options.appendChild(label);options.appendChild(range);options.appendChild(hint);options.appendChild(footer);options.appendChild(btn);
+      }
+      else {
+        // Opções padrão (string | {text,img} | {text,emoji})
+        item.o.forEach(opt=>{
+          const div=document.createElement('div');
+          div.className='option';
+          if (typeof opt === 'string') {
+            div.innerHTML = `<span>${opt}</span>`;
+          } else if (opt && typeof opt === 'object') {
+            if (opt.img && opt.text) {
+              div.innerHTML = `<img src="${opt.img}" alt=""><span>${opt.text}</span>`;
+            } else if (opt.emoji && opt.text) {
+              div.innerHTML = `<span class="emoji">${opt.emoji}</span><span>${opt.text}</span>`;
+            } else {
+              div.innerHTML = `<span>${opt.text ?? ''}</span>`;
+            }
+          } else {
+            div.textContent = String(opt);
+          }
+          div.onclick=next;
+          options.appendChild(div);
+        });
+      }
+
+      const percent=Math.round((current/data.length)*100);
+      progressBar.style.width=percent+'%';
+      pCount.textContent=`Pergunta ${current+1} de 19`;
+      pPercent.textContent=`${percent}%`;
+    }
+
+    function next(){
+      current++;
+      if(current<data.length)render();
+      else window.location.href='https://planoeficaz.com.br/resultado';
+    }
+    render();
+  </script>
+</body>
+</html>
