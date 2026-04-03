@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pesquisa Rápida</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Pesquisa Rápida</h1>
+      <p>Digite o que você quer encontrar e veja resultados instantâneos da Wikipedia.</p>
+
+      <form id="search-form" class="search-box">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Ex: inteligência artificial"
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Pesquisar</button>
+      </form>
+
+      <div id="status" class="status" aria-live="polite"></div>
+      <section id="results" class="results"></section>
+    </main>
+
+    <template id="result-template">
+      <article class="result-item">
+        <h2><a target="_blank" rel="noopener noreferrer"></a></h2>
+        <p class="snippet"></p>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
